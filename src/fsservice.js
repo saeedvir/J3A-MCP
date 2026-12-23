@@ -110,6 +110,10 @@ function ensureParentDirs(absolute, createDirs) {
   fs.mkdirSync(parent, { recursive: true });
 }
 
+function revalidateWritable(guard, resolved) {
+  return guard.assertWritable(resolved.relative, { allowRoot: resolved.relative === '.' });
+}
+
 function atomicWrite(absolute, buffer) {
   const dir = path.dirname(absolute);
   const tmp = path.join(dir, `.${path.basename(absolute)}.tmp-${process.pid}-${crypto.randomBytes(3).toString('hex')}`);
@@ -250,6 +254,7 @@ export class FileWriter {
       throw new ConflictException(`File already exists: ${resolved.relative}. Set overwrite=true to replace it.`);
     }
     ensureParentDirs(resolved.absolute, args.create_dirs);
+    revalidateWritable(this.guard, resolved);
     const buffer = Buffer.from(args.content, 'utf8');
     atomicWrite(resolved.absolute, buffer);
     const st = fs.statSync(resolved.absolute);
@@ -308,6 +313,7 @@ export class FileWriter {
       throw new LimitException(`Resulting file would be ${merged.length} bytes, exceeding limits.max_write_bytes.`);
     }
     ensureParentDirs(resolved.absolute, true);
+    revalidateWritable(this.guard, resolved);
     atomicWrite(resolved.absolute, merged);
     const st = fs.statSync(resolved.absolute);
     return {
@@ -370,6 +376,7 @@ export class FileWriter {
     }
     if (replacements === 0) throw new NotFoundException('Search text was not found.');
     assertValidContent(newText, this.config.get('limits.max_write_bytes'), 'resulting file');
+    revalidateWritable(this.guard, resolved);
     atomicWrite(resolved.absolute, Buffer.from(newText, 'utf8'));
     const newStat = fs.statSync(resolved.absolute);
     return {
@@ -408,6 +415,7 @@ export class FileWriter {
     const updated = [...all.slice(0, start - 1), ...replacementLines, ...all.slice(end)];
     let newText = updated.join(eol);
     if (hadTrailingNewline && newText !== '') newText += eol;
+    revalidateWritable(this.guard, resolved);
     atomicWrite(resolved.absolute, Buffer.from(newText, 'utf8'));
     const newStat = fs.statSync(resolved.absolute);
     return {
@@ -444,6 +452,7 @@ export class FileWriter {
     const updated = [...all.slice(0, line - 1), ...insertLines, ...all.slice(line - 1)];
     let newText = updated.join(eol);
     if (hadTrailingNewline && newText !== '') newText += eol;
+    revalidateWritable(this.guard, resolved);
     atomicWrite(resolved.absolute, Buffer.from(newText, 'utf8'));
     const newStat = fs.statSync(resolved.absolute);
     return {
@@ -772,6 +781,7 @@ export class DirectoryManager {
       const parent = path.dirname(resolved.absolute);
       if (!fs.existsSync(parent)) throw new NotFoundException(`Parent directory does not exist: ${path.basename(parent)}/`);
     }
+    revalidateWritable(this.guard, resolved);
     fs.mkdirSync(resolved.absolute, { recursive: args.recursive !== false });
     return { path: resolved.relative, created: true, already_existed: false };
   }
@@ -790,8 +800,10 @@ export class DirectoryManager {
       if (this.scanner.treeContainsForbidden(resolved.absolute, resolved.relative)) {
         throw new SecurityException('Directory contains protected or denied paths; deletion aborted.');
       }
+      revalidateWritable(this.guard, resolved);
       fs.rmSync(resolved.absolute, { recursive: true, force: false });
     } else {
+      revalidateWritable(this.guard, resolved);
       fs.rmdirSync(resolved.absolute);
     }
     return { path: resolved.relative, deleted: true, recursive: hasEntries && args.recursive === true };
@@ -863,6 +875,8 @@ export class FileManager {
       const parent = path.dirname(dest.absolute);
       if (!fs.existsSync(parent)) fs.mkdirSync(parent, { recursive: true });
     }
+    revalidateWritable(this.guard, source);
+    revalidateWritable(this.guard, dest);
     try {
       fs.renameSync(source.absolute, dest.absolute);
     } catch (e) {
@@ -901,6 +915,8 @@ export class FileManager {
       const parent = path.dirname(dest.absolute);
       if (!fs.existsSync(parent)) fs.mkdirSync(parent, { recursive: true });
     }
+    revalidateWritable(this.guard, source);
+    revalidateWritable(this.guard, dest);
     if (srcSt.isDirectory()) {
       if (this.scanner.treeContainsForbidden(source.absolute, source.relative)) {
         throw new SecurityException('Source tree contains protected or denied paths; copy aborted.');
@@ -933,6 +949,7 @@ export class FileManager {
       throw new NotFoundException(`File not found: ${resolved.relative}`);
     }
     if (st.isDirectory()) throw new ValidationException(`Path is a directory; use delete_directory: ${resolved.relative}`);
+    revalidateWritable(this.guard, resolved);
     fs.unlinkSync(resolved.absolute);
     return { path: resolved.relative, deleted: true };
   }
@@ -955,6 +972,7 @@ export class FileManager {
       if (this.scanner.treeContainsForbidden(resolved.absolute, resolved.relative)) {
         throw new SecurityException('Directory contains protected or denied paths; operation aborted.');
       }
+      revalidateWritable(this.guard, resolved);
       apply(resolved.absolute);
       const walk = this.scanner.walk(resolved.absolute, resolved.relative, { maxDepth: 64, followSymlinks: false });
       for (const entry of walk.results) {
@@ -964,6 +982,7 @@ export class FileManager {
     } else if (st.isSymbolicLink()) {
       throw new ValidationException('Refusing to change permissions through a symbolic link.');
     } else {
+      revalidateWritable(this.guard, resolved);
       apply(resolved.absolute);
     }
     return { path: resolved.relative, mode: `0${mode.toString(8).padStart(3, '0')}`, changed: changed.length };

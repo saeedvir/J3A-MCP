@@ -1,6 +1,7 @@
 /** Suite: database tools against hermetic SQLite (node:sqlite). */
 import fs from 'node:fs';
 import { Assert, createTestEnvironment, callMcp } from '../run.js';
+import { hasWhereClause } from '../../src/db/sql.js';
 
 /** Run db_execute_query; auto-confirm when a preview comes back (write-class SQL is gated). */
 async function execSQL(env, sql) {
@@ -171,6 +172,13 @@ export function register(suite) {
       Assert.ok(unfiltered.includes('Unfiltered'), unfiltered);
     });
 
+    test('SQL UPDATE WHERE guard ignores comments and string literals', () => {
+      Assert.equal(hasWhereClause("UPDATE users SET name = 'where'"), false);
+      Assert.equal(hasWhereClause("UPDATE users SET name = 'safe' /* WHERE fake */"), false);
+      Assert.equal(hasWhereClause("UPDATE users SET name = 'safe' WHERE id = 1"), true);
+      Assert.equal(hasWhereClause("WITH c AS (SELECT 1) UPDATE users SET age = 2 WHERE id = 1"), true);
+    });
+
     test('schema tools describe tables', async () => {
       const env = createTestEnvironment({ scopes: ['read', 'write', 'delete', 'archive', 'db_read', 'db_write', 'db_delete', 'db_schema', 'db_export', 'db_drop', 'server_info'] });
       await seedTable(env);
@@ -191,12 +199,16 @@ export function register(suite) {
     test('db_export_table writes a CSV export with basename only', async () => {
       const env = createTestEnvironment({ scopes: ['read', 'write', 'delete', 'archive', 'db_read', 'db_write', 'db_delete', 'db_schema', 'db_export', 'db_drop', 'server_info'] });
       await seedTable(env);
+      await execSQL(env, "INSERT INTO users (name, email, age) VALUES ('=1+1', '@SUM(A1:A2)', 60)");
       const result = await tool(env, 'db_export_table', { table: 'users', format: 'csv' });
       Assert.ok(!result.file.includes('/'), 'export result must be a basename');
-      Assert.equal(result.rows, 3);
+      Assert.equal(result.rows, 4);
       const status = await tool(env, 'db_get_export_status', {});
       Assert.equal(status.total, 1);
       Assert.ok(fs.existsSync(`${env.storage}/exports/${result.file}`));
+      const csv = fs.readFileSync(`${env.storage}/exports/${result.file}`, 'utf8');
+      Assert.ok(csv.includes("'=1+1"));
+      Assert.ok(csv.includes("'@SUM(A1:A2)"));
     });
 
     test('database module disabled removes db_* tools', async () => {

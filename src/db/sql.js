@@ -9,7 +9,7 @@ import { DatabaseException, ValidationException } from '../errors.js';
 const READ_KINDS = ['SELECT', 'SHOW', 'DESCRIBE', 'EXPLAIN'];
 
 /** Strip single/double-quoted strings, backtick identifiers and comments. */
-function stripSqlLiterals(sql) {
+export function stripSqlLiterals(sql) {
   let out = '';
   let i = 0;
   let state = 'normal';
@@ -144,6 +144,17 @@ export function classify(sql) {
   }
   const isRead = READ_KINDS.includes(kind);
   return { kind, isRead, statements: statements.length };
+}
+
+/** Return whether a single UPDATE/DELETE statement has a real top-level WHERE. */
+export function hasWhereClause(sql) {
+  if (typeof sql !== 'string') return false;
+  const { stripped, closed } = stripSqlLiterals(sql);
+  if (!closed) return false;
+  const main = skipCtes(stripped);
+  const kind = leadingKeyword(main);
+  if (kind !== 'UPDATE' && kind !== 'DELETE') return false;
+  return /\bWHERE\b/i.test(main);
 }
 
 /** Capability required by a statement kind. */

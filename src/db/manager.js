@@ -10,7 +10,7 @@ import {
 import { openConnection } from './drivers.js';
 import { SchemaInspector, clipRows } from './schema.js';
 import {
-  classify, capabilityForKind, isDestructiveKind, SqlBuilder, quoteIdent, likeEscaped,
+  classify, capabilityForKind, isDestructiveKind, SqlBuilder, quoteIdent, likeEscaped, hasWhereClause,
 } from './sql.js';
 
 const READ_STATEMENTS = ['SELECT', 'SHOW', 'DESCRIBE', 'EXPLAIN'];
@@ -187,7 +187,7 @@ export class DatabaseManager {
     }
 
     this.requireCapability(tokenScopes, requiredCapability, connection, { mutating: true });
-    if (kind === 'UPDATE' && /where/i.test(sql) === false) {
+    if (kind === 'UPDATE' && !hasWhereClause(sql)) {
       throw new ValidationException('Unfiltered UPDATE statements are refused.');
     }
     if (requireConfirmation && ['INSERT', 'UPDATE', 'REPLACE', 'CREATE', 'ALTER'].includes(kind)) {
@@ -259,18 +259,7 @@ export class DatabaseManager {
     const { connection, driver } = await this.getConnection(operation.connection);
     const started = Date.now();
     let result;
-    if (driver.driver === 'sqlite') {
-      result = await driver.transaction(operation.statements);
-    } else {
-      let affected = 0;
-      let insertId = null;
-      for (const { sql, params } of operation.statements) {
-        const exec = await driver.execute(sql, params ?? []);
-        affected += exec.affected;
-        if (exec.insertId) insertId = exec.insertId;
-      }
-      result = { affected, insertId };
-    }
+    result = await driver.transaction(operation.statements);
     this.audit.record('db.confirmation.executed', {
       token_id: record.token_id,
       operation_id: record.operation_id,

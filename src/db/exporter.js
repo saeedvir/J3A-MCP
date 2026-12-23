@@ -22,6 +22,9 @@ function csvField(value) {
   else if (value instanceof Date) text = value.toISOString();
   else if (typeof value === 'object') text = JSON.stringify(value);
   text = String(text);
+  if (/^[\t\r\n ]*[=+\-@]/.test(text)) {
+    text = `'${text}`;
+  }
   if (/[",\r\n]/.test(text)) return `"${text.replace(/"/g, '""')}"`;
   return text;
 }

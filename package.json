@@ -1,0 +1,21 @@
+{
+  "name": "j3a",
+  "version": "1.0.0",
+  "description": "P3A - Node AI Assistant MCP: filesystem, database and server diagnostics for AI agents over Model Context Protocol (Streamable HTTP). Zero-dependency Node.js port of the P3A PHP MCP server.",
+  "type": "module",
+  "main": "src/app.js",
+  "bin": {
+    "assistant": "bin/assistant.js"
+  },
+  "engines": {
+    "node": ">=22.5.0"
+  },
+  "scripts": {
+    "start": "node bin/assistant.js serve",
+    "test": "node tests/run.js"
+  },
+  "license": "SEE LICENSE IN README.md",
+  "dependencies": {
+    "mysql2": "^3.27.0"
+  }
+}

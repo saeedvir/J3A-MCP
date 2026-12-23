@@ -1,0 +1,57 @@
+{
+  "app": {
+    "name": "P3A Node MCP - local test",
+    "version": "1.0.0",
+    "environment": "local-test",
+    "debug": true,
+    "timezone": "UTC"
+  },
+  "auth": {
+    "tokens": [
+      {
+        "id": "local-agent",
+        "token_sha256": "REPLACE_WITH_64_HEX_SHA256_OF_YOUR_TOKEN",
+        "scopes": ["read", "write", "delete", "archive", "db_read", "db_write", "db_delete", "db_schema", "db_export", "server_info"]
+      }
+    ]
+  },
+  "admin": { "password_hash": "" },
+  "modules": { "database": true, "server_info": true },
+  "permissions": {
+    "read": true,
+    "write": true,
+    "delete": true,
+    "archive": true,
+    "database": {
+      "enabled": true,
+      "readonly": false,
+      "read": true,
+      "write": true,
+      "delete": true,
+      "schema": true,
+      "drop": false,
+      "export": true,
+      "require_confirmation_for_destructive": true
+    },
+    "server_info": {
+      "enabled": true,
+      "env_file_read": false,
+      "hostname": false
+    }
+  },
+  "workspace": { "root": "./workspace-local" },
+  "storage": { "cache_directory": "storage/cache" },
+  "logging": { "enabled": true, "level": "debug", "directory": "storage/logs" },
+  "security": { "require_https": false, "allow_recursive_delete": true },
+  "rate_limit": { "enabled": false },
+  "database": {
+    "enabled": true,
+    "default_connection": "local",
+    "require_confirmation_for_destructive": true,
+    "secret": "local-test-secret-0123456789abcdef-change-me",
+    "export_directory": "storage/exports",
+    "connections": {
+      "local": { "driver": "sqlite", "database": "./workspace-local/local.db" }
+    }
+  }
+}

@@ -1,0 +1,165 @@
+{
+  "app": {
+    "name": "P3A - PHP AI Assistant MCP",
+    "version": "1.0.0",
+    "environment": "production",
+    "debug": false,
+    "timezone": "UTC"
+  },
+  "mcp": {
+    "transport": "streamable-http",
+    "endpoint": "/mcp",
+    "supported_versions": [
+      "2026-07-28",
+      "2025-11-25",
+      "2025-06-18",
+      "2025-03-26"
+    ],
+    "instructions": "File-management MCP server for a single isolated workspace. All paths are relative to the workspace root. Prefer read/search before writing, use expected_sha256 for safe edits, and never attempt to escape the workspace.",
+    "max_request_bytes": 2097152,
+    "legacy_sessions": true,
+    "session_ttl_seconds": 3600,
+    "allowed_origins": []
+  },
+  "auth": {
+    "tokens": [
+      {
+        "id": "primary-agent",
+        "token_sha256": "289e8239738489e3e85e9c18ddaabcc46cb2b7454e3110a0cf600c8d5bb7c56d",
+        "scopes": [
+          "read",
+          "write"
+        ]
+      }
+    ]
+  },
+  "admin": {
+    "password_hash": ""
+  },
+  "modules": {
+    "database": false,
+    "server_info": true
+  },
+  "permissions": {
+    "read": true,
+    "write": true,
+    "delete": false,
+    "archive": false,
+    "database": {
+      "enabled": true,
+      "readonly": false,
+      "read": true,
+      "write": true,
+      "delete": true,
+      "schema": true,
+      "drop": false,
+      "export": true,
+      "require_confirmation_for_destructive": true
+    },
+    "server_info": {
+      "enabled": true,
+      "general": true,
+      "web_server_info": true,
+      "php_info": true,
+      "php_config": true,
+      "php_ini_file_read": false,
+      "database_info": true,
+      "hostname": false
+    }
+  },
+  "workspace": {
+    "root": "/home/USERNAME/private/assistant-workspace"
+  },
+  "storage": {
+    "cache_directory": "storage/cache"
+  },
+  "logging": {
+    "enabled": true,
+    "level": "info",
+    "directory": "storage/logs",
+    "max_file_bytes": 5242880,
+    "max_files": 5,
+    "retention_days": 30
+  },
+  "limits": {
+    "max_read_bytes": 1048576,
+    "max_write_bytes": 2097152,
+    "max_chunk_bytes": 262144,
+    "max_chunked_file_bytes": 67108864,
+    "max_search_file_bytes": 2097152,
+    "max_search_files": 5000,
+    "max_search_results": 200,
+    "max_tree_depth": 10,
+    "max_walk_entries": 20000,
+    "pagination": {
+      "default_limit": 100,
+      "max_limit": 500
+    },
+    "regex_max_pattern_length": 500,
+    "regex_backtrack_limit": 100000,
+    "search_snippet_bytes": 300,
+    "max_execution_seconds": 30
+  },
+  "exclude": {
+    "directories": [
+      ".git",
+      ".svn",
+      ".hg",
+      "node_modules",
+      "vendor",
+      ".cache",
+      "cache"
+    ],
+    "files": [
+      "*.log",
+      "*.tmp",
+      "*.cache"
+    ]
+  },
+  "security": {
+    "require_https": true,
+    "trust_proxy_headers": false,
+    "allowed_hosts": [],
+    "denied_paths": [
+      ".env",
+      ".env.*",
+      "*.pem",
+      "*.key",
+      ".assistant-config",
+      ".assistant-config.*"
+    ],
+    "allow_recursive_delete": true
+  },
+  "archive": {
+    "max_archive_bytes": 268435456,
+    "max_archive_entries": 10000,
+    "max_extract_bytes": 134217728,
+    "max_extract_entries": 5000,
+    "max_extract_file_bytes": 67108864,
+    "max_compression_ratio": 200,
+    "ratio_check_min_bytes": 1048576,
+    "compression_level": 6
+  },
+  "rate_limit": {
+    "enabled": true,
+    "max_requests": 120,
+    "window_seconds": 60
+  },
+  "diagnostics": {
+    "public_health": true,
+    "health_endpoint": "/health"
+  },
+  "database": {
+    "enabled": false,
+    "default_connection": "default",
+    "require_confirmation_for_destructive": true,
+    "max_query_execution_time": 15,
+    "max_result_rows": 500,
+    "max_result_bytes": 1048576,
+    "max_export_size": 52428800,
+    "confirmation_ttl_seconds": 300,
+    "secret": "",
+    "export_directory": "storage/exports",
+    "connections": {}
+  }
+}

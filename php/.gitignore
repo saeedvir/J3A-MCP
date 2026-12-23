@@ -1,0 +1,9 @@
+# Local secrets and runtime data - never commit.
+/.assistant-config
+/.assistant-config.local
+/storage/
+/tests/.tmp/
+*.log
+*.tmp
+.DS_Store
+Thumbs.db

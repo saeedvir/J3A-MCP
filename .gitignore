@@ -1,0 +1,22 @@
+# Local configuration (contains token hashes / secrets)
+.assistant-config
+.assistant-config.local
+
+# Runtime state
+storage/
+
+# Test scratch
+tests/.tmp/
+workspace-local/
+
+# Node
+node_modules/
+*.log
+
+# OpenCode MCP registration (contains local bearer tokens)
+opencode.json
+
+# PHP version (php/) scratch
+.tmp/
+.backup/
+*.zip

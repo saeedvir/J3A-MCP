@@ -1,0 +1,28 @@
+# Application root: never serve source, configuration, logs, cache, tests or docs directly.
+# Point the web server document root at /public instead (recommended).
+# This file is a safety net for shared hosts where the document root cannot be moved.
+
+Options -Indexes
+
+<IfModule mod_authz_core.c>
+    Require all denied
+</IfModule>
+<IfModule !mod_authz_core.c>
+    Order allow,deny
+    Deny from all
+</IfModule>
+
+# Explicitly protect configuration and secrets even if another rule grants access.
+<FilesMatch "^(\.assistant-config.*|\.env.*|.*\.(pem|key|log|json|md|lock))$">
+    <IfModule mod_authz_core.c>
+        Require all denied
+    </IfModule>
+    <IfModule !mod_authz_core.c>
+        Order allow,deny
+        Deny from all
+    </IfModule>
+</FilesMatch>
+
+# Do not add "php_flag engine off" here: this .htaccess also covers public/index.php
+# on mod_php/LiteSpeed hosts, which makes the whole site return
+# "Forbidden: PHP engine is disabled". Access is denied by the rules above instead.

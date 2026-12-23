@@ -16,7 +16,7 @@ node_modules/
 # OpenCode MCP registration (contains local bearer tokens)
 opencode.json
 
-# PHP version (php/) scratch
+# Scratch and artifacts
 .tmp/
 .backup/
 *.zip
